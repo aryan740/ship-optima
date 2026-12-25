@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Search, Clock, ChevronRight, ArrowUpDown, RotateCcw, Lock } from 'lucide-react';
+import { Search, Clock, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, RotateCcw, Lock } from 'lucide-react';
 import { formatINR } from '../data/carriers';
 
 const FILTERS = [
@@ -47,23 +47,24 @@ export default function DispatchTable({
     return () => window.removeEventListener('resize', syncPill);
   }, [riskFilter, allShipments.length]);
 
-  const sortHeader = (key, label, align = 'left') => (
-    <th className={`py-3 px-4 ${align === 'right' ? 'text-right' : 'text-left'}`}>
-      <button
-        type="button"
-        onClick={() => onSortChange(key)}
-        className={`inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider transition-colors ${
-          sortBy === key ? 'text-port' : 'text-ink-3 hover:text-ink'
-        }`}
-      >
-        <span>{label}</span>
-        <ArrowUpDown className={`w-3 h-3 ${sortBy === key ? 'opacity-100' : 'opacity-40'}`} />
-        {sortBy === key && (
-          <span className="sr-only">{sortDir === 'asc' ? 'ascending' : 'descending'}</span>
-        )}
-      </button>
-    </th>
-  );
+  const sortHeader = (key, label, align = 'left') => {
+    const active = sortBy === key;
+    const Icon = !active ? ArrowUpDown : sortDir === 'asc' ? ArrowUp : ArrowDown;
+    return (
+      <th className={`py-3 px-4 ${align === 'right' ? 'text-right' : 'text-left'}`}>
+        <button
+          type="button"
+          onClick={() => onSortChange(key)}
+          className={`inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider transition-colors ${
+            active ? 'text-port' : 'text-ink-3 hover:text-ink'
+          }`}
+        >
+          <span>{label}</span>
+          <Icon className={`w-3 h-3 ${active ? 'opacity-100' : 'opacity-40'}`} />
+        </button>
+      </th>
+    );
+  };
 
   return (
     <div className="bg-surface border border-line rounded-2xl shadow-card overflow-hidden">
@@ -146,8 +147,18 @@ export default function DispatchTable({
           <tbody className="divide-y divide-line text-[12.5px]">
             {shipments.length === 0 ? (
               <tr>
-                <td colSpan="7" className="py-12 text-center text-ink-3 text-sm">
-                  No shipments match this filter. Try clearing the search box.
+                <td colSpan="7" className="py-12 text-center text-ink-3 text-sm space-y-2">
+                  <div>No shipments match this filter.</div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSearchChange('');
+                      onFilterChange('ALL');
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-paper text-port hover:bg-port-soft text-xs font-medium transition-colors"
+                  >
+                    Clear filters
+                  </button>
                 </td>
               </tr>
             ) : (

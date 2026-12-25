@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Search, Loader2, MapPin, CheckCircle2, AlertTriangle, Box } from 'lucide-react';
 import { calculateRoadDistanceKm, formatINR } from '../data/carriers';
 import { evaluateOptions, rankOptions } from '../engine/optimizer';
+import { fetchDrivingDistanceKm } from '../engine/routing';
 
 export default function NewShipmentModal({
   isOpen,
@@ -105,6 +106,7 @@ export default function NewShipmentModal({
     if (!geocoded) return null;
     const options = evaluateOptions({
       distanceKm: geocoded.calculatedKm,
+      distanceSource: geocoded.distanceSource === 'osrm' ? 'osrm' : 'haversine',
       billableWeightKg,
       targetHours: Number(targetHours),
       penaltyPerHour,
@@ -116,21 +118,30 @@ export default function NewShipmentModal({
 
   if (!isOpen) return null;
 
-  const selectPlace = (place) => {
+  const selectPlace = async (place) => {
     const lat = parseFloat(place.lat);
     const lon = parseFloat(place.lon);
     const shortName = place.name || place.display_name.split(',')[0];
+    const estKm = calculateRoadDistanceKm(lat, lon);
     setCityQuery(shortName);
     setGeocoded({
       displayName: place.display_name,
       shortName,
       lat,
       lon,
-      calculatedKm: calculateRoadDistanceKm(lat, lon),
+      calculatedKm: estKm,
+      distanceSource: 'estimating',
     });
     setSuggestions([]);
     setIsDropdownOpen(false);
     setGeoError('');
+
+    const routed = await fetchDrivingDistanceKm(lat, lon);
+    setGeocoded((prev) =>
+      prev && prev.lat === lat && prev.lon === lon
+        ? { ...prev, calculatedKm: routed.distanceKm, distanceSource: routed.source }
+        : prev
+    );
   };
 
   const handleSubmit = () => {
@@ -141,6 +152,7 @@ export default function NewShipmentModal({
       lat: geocoded.lat,
       lon: geocoded.lon,
       distanceKm: geocoded.calculatedKm,
+      distanceSource: geocoded.distanceSource === 'osrm' ? 'osrm' : 'haversine',
       weightKg: Number(weightKg),
       lengthCm: hasDims ? Number(lengthCm) : null,
       widthCm: hasDims ? Number(widthCm) : null,
@@ -261,7 +273,12 @@ export default function NewShipmentModal({
                 <div>
                   <span className="font-semibold">{geocoded.shortName}</span>
                   <span className="font-mono text-eco font-semibold ml-2">
-                    {geocoded.calculatedKm} km road distance
+                    {geocoded.calculatedKm} km{' '}
+                    {geocoded.distanceSource === 'osrm'
+                      ? 'driving (OSRM)'
+                      : geocoded.distanceSource === 'estimating'
+                      ? 'est. (checking road route…)'
+                      : 'est. (1.25× Haversine)'}
                   </span>
                 </div>
               </div>

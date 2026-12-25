@@ -1,8 +1,17 @@
 import React, { useEffect } from 'react';
 import { X, MapPin, Lock, Trash2, ArrowRight, RotateCcw } from 'lucide-react';
 import { CARRIERS, formatINR } from '../data/carriers';
+import SensitivityChart from './SensitivityChart';
 
-export default function ShipmentDrawer({ item, onClose, onOverrideCarrier, onDelete }) {
+export default function ShipmentDrawer({
+  item,
+  penaltyPerHour,
+  weatherCondition,
+  onSelectPenalty,
+  onClose,
+  onOverrideCarrier,
+  onDelete,
+}) {
   useEffect(() => {
     if (!item) return;
     const onKey = (e) => {
@@ -195,6 +204,21 @@ export default function ShipmentDrawer({ item, onClose, onOverrideCarrier, onDel
                 );
               })}
             </div>
+          </div>
+
+          {/* Penalty Sensitivity & Breakeven Chart */}
+          <div className="space-y-2">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-ink-3">
+              Penalty breakeven curve
+            </div>
+            <SensitivityChart
+              distanceKm={item.distanceKm}
+              billableWeightKg={item.billableWeightKg}
+              targetHours={item.targetHours}
+              weatherCondition={weatherCondition}
+              currentPenalty={penaltyPerHour}
+              onSelectPenalty={onSelectPenalty}
+            />
           </div>
 
           {/* Spec Grid */}

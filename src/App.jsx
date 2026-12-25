@@ -100,6 +100,7 @@ export default function App() {
   // Subtle optimizing pulse & toast
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [toast, setToast] = useState('');
+  const [undoItem, setUndoItem] = useState(null);
 
   const pulseEngine = () => {
     setIsOptimizing(true);
@@ -107,10 +108,14 @@ export default function App() {
     pulseEngine._t = window.setTimeout(() => setIsOptimizing(false), 260);
   };
 
-  const notify = (msg) => {
+  const notify = (msg, options = {}) => {
     setToast(msg);
+    setUndoItem(options.undo || null);
     window.clearTimeout(notify._t);
-    notify._t = window.setTimeout(() => setToast(''), 2800);
+    notify._t = window.setTimeout(() => {
+      setToast('');
+      setUndoItem(null);
+    }, options.duration || 2800);
   };
 
   const manifest = useMemo(
@@ -203,10 +208,32 @@ export default function App() {
   };
 
   const handleDeleteShipment = (id) => {
+    const idx = shipments.findIndex((s) => s.id === id);
+    if (idx === -1) return;
+    const removed = shipments[idx];
     setShipments((prev) => prev.filter((s) => s.id !== id));
     if (selectedId === id) setSelectedId(null);
     pulseEngine();
-    notify(`Removed ${id} from manifest`);
+    notify(`Removed ${id}`, {
+      duration: 5200,
+      undo: { item: removed, index: idx },
+    });
+  };
+
+  const handleUndoDelete = () => {
+    if (!undoItem) return;
+    const { item, index } = undoItem;
+    setShipments((prev) => {
+      if (prev.some((s) => s.id === item.id)) return prev;
+      const copy = [...prev];
+      copy.splice(Math.min(index, copy.length), 0, item);
+      return copy;
+    });
+    setUndoItem(null);
+    setToast(`Restored ${item.id}`);
+    pulseEngine();
+    window.clearTimeout(notify._t);
+    notify._t = window.setTimeout(() => setToast(''), 2200);
   };
 
   const { kpis } = manifest;
@@ -437,17 +464,34 @@ export default function App() {
       {/* Toast */}
       {toast && (
         <div
-          className="fixed bottom-6 left-1/2 z-50 bg-ink text-paper px-4 py-2.5 rounded-full shadow-lift text-xs font-medium inline-flex items-center gap-2 anim-toast"
+          className="fixed bottom-6 left-1/2 z-50 bg-ink text-white dark:text-zinc-950 px-4 py-2.5 rounded-full shadow-lift text-xs font-medium inline-flex items-center gap-3 anim-toast"
           role="status"
         >
-          <CheckCircle2 className="w-3.5 h-3.5 text-eco" />
-          <span>{toast}</span>
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="w-3.5 h-3.5 text-eco" />
+            <span>{toast}</span>
+          </span>
+          {undoItem && (
+            <button
+              type="button"
+              onClick={handleUndoDelete}
+              className="px-2 py-0.5 rounded-full bg-white/15 dark:bg-black/15 hover:bg-white/25 dark:hover:bg-black/25 font-semibold text-white dark:text-zinc-950 transition-colors"
+            >
+              Undo
+            </button>
+          )}
         </div>
       )}
 
       {/* Breakdown & Override Drawer */}
       <ShipmentDrawer
         item={selectedItem}
+        penaltyPerHour={penaltyPerHour}
+        weatherCondition={weatherCondition}
+        onSelectPenalty={(val) => {
+          setPenaltyPerHour(val);
+          pulseEngine();
+        }}
         onClose={() => setSelectedId(null)}
         onOverrideCarrier={handleOverrideCarrier}
         onDelete={handleDeleteShipment}

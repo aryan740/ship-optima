@@ -32,11 +32,13 @@ export function rankOptions(options, strategy) {
     return [...options].sort((a, b) => a.shippingCost - b.shippingCost);
   }
   if (strategy === 'strict_sla') {
-    const onTime = options.filter((o) => !o.isLate);
-    if (onTime.length > 0) {
-      return [...onTime].sort((a, b) => a.delayRisk - b.delayRisk || a.shippingCost - b.shippingCost);
-    }
-    return [...options].sort((a, b) => a.hoursLate - b.hoursLate);
+    const onTime = options
+      .filter((o) => !o.isLate)
+      .sort((a, b) => a.delayRisk - b.delayRisk || a.shippingCost - b.shippingCost);
+    const late = options
+      .filter((o) => o.isLate)
+      .sort((a, b) => a.hoursLate - b.hoursLate || a.totalExpense - b.totalExpense);
+    return [...onTime, ...late];
   }
   return [...options].sort((a, b) => a.totalExpense - b.totalExpense);
 }
@@ -195,6 +197,48 @@ export function optimizeManifest(shipments, { strategy, penaltyPerHour, weatherC
     },
     capacityCounts,
   };
+}
+
+export function computeSensitivityCurve({
+  distanceKm,
+  billableWeightKg,
+  targetHours,
+  weatherCondition,
+  minPenalty = 150,
+  maxPenalty = 2000,
+  step = 50,
+}) {
+  const points = [];
+  const crossovers = [];
+  let prevWinnerId = null;
+
+  for (let p = minPenalty; p <= maxPenalty; p += step) {
+    const opts = evaluateOptions({
+      distanceKm,
+      billableWeightKg,
+      targetHours,
+      penaltyPerHour: p,
+      weatherCondition,
+    });
+    const winner = rankOptions(opts, 'balanced')[0];
+    if (prevWinnerId && prevWinnerId !== winner.carrierId) {
+      crossovers.push({
+        penalty: p,
+        fromCarrierId: prevWinnerId,
+        toCarrierId: winner.carrierId,
+        toCarrierShort: winner.carrierShort,
+        totalExpense: winner.totalExpense,
+      });
+    }
+    prevWinnerId = winner.carrierId;
+    points.push({
+      penalty: p,
+      winnerId: winner.carrierId,
+      costs: Object.fromEntries(opts.map((o) => [o.carrierId, o.totalExpense])),
+    });
+  }
+
+  return { points, crossovers };
 }
 
 export function exportManifestCSV(processedShipments) {

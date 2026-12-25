@@ -24,7 +24,7 @@ import NewShipmentModal from './components/NewShipmentModal';
 
 export default function App() {
   // Theme: 'light' | 'dark' | 'system'
-  const [theme, setTheme] = useState(() => localStorage.getItem('shipoptima-theme') || 'system');
+  const [theme, setTheme] = useState(() => localStorage.getItem('shipoptima-theme') || 'light');
 
   useEffect(() => {
     localStorage.setItem('shipoptima-theme', theme);
@@ -219,18 +219,18 @@ export default function App() {
   return (
     <div className="min-h-screen pb-16">
       {/* Masthead */}
-      <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-md border-b border-line">
+      <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-port text-paper flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-port text-white flex items-center justify-center shadow-sm">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 17L12 5l7 12" />
-                <circle cx="12" cy="17.5" r="2.2" fill="var(--air)" stroke="none" />
+                <circle cx="12" cy="17.5" r="2.2" fill="#fb923c" stroke="none" />
               </svg>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-serif text-[20px] font-medium tracking-tight leading-none text-ink">
+                <h1 className="text-[18px] font-bold tracking-tight leading-none text-ink">
                   ShipOptima
                 </h1>
                 {isOptimizing && (
@@ -295,7 +295,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-port text-paper hover:opacity-90 active:scale-[0.98] text-xs font-semibold shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-port text-white hover:opacity-90 active:scale-[0.98] text-xs font-semibold shadow-sm transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>New shipment</span>
@@ -311,7 +311,7 @@ export default function App() {
             <span className="font-mono text-[11px] uppercase tracking-[0.09em] text-port">
               Freight vs. SLA Risk Ledger
             </span>
-            <h2 className="font-serif text-[clamp(28px,3.4vw,38px)] font-medium tracking-tight leading-[1.08] text-ink mt-2">
+            <h2 className="text-[clamp(24px,3vw,32px)] font-bold tracking-tight leading-[1.12] text-ink mt-2">
               Dispatch allocation tuned to real breach cost.
             </h2>
             <p className="text-[13.5px] text-ink-2 mt-2.5 max-w-[46ch] leading-relaxed">
@@ -328,7 +328,7 @@ export default function App() {
                 <div className="text-[11px] font-mono uppercase tracking-wider text-ink-3">
                   Total spend
                 </div>
-                <div className="font-serif text-[26px] font-medium tracking-tight text-ink leading-tight mt-1.5">
+                <div className="text-[24px] font-bold tracking-tight text-ink leading-tight mt-1.5">
                   <AnimatedNumber value={kpis.totalSpend} formatter={formatINR} />
                 </div>
                 <div className="text-[11px] text-ink-3 mt-1 font-mono line-through">
@@ -340,10 +340,10 @@ export default function App() {
                 <div className="text-[11px] font-mono uppercase tracking-wider text-ink-3">
                   Saved vs. eco
                 </div>
-                <div className="font-serif text-[26px] font-medium tracking-tight text-port leading-tight mt-1.5">
+                <div className="text-[24px] font-bold tracking-tight text-eco leading-tight mt-1.5">
                   <AnimatedNumber value={kpis.moneySaved} formatter={formatINR} />
                 </div>
-                <div className="text-[11px] font-mono text-port mt-1">
+                <div className="text-[11px] font-mono text-eco mt-1">
                   +{kpis.roiPercent}% net ROI
                 </div>
               </div>
@@ -352,7 +352,7 @@ export default function App() {
                 <div className="text-[11px] font-mono uppercase tracking-wider text-ink-3">
                   On-time rate
                 </div>
-                <div className="font-serif text-[26px] font-medium tracking-tight text-ink leading-tight mt-1.5">
+                <div className="text-[24px] font-bold tracking-tight text-ink leading-tight mt-1.5">
                   <AnimatedNumber value={kpis.onTimeRate} formatter={(v) => `${Math.round(v)}%`} />
                 </div>
                 <div className="text-[11px] text-ink-3 mt-1 font-mono">
@@ -364,9 +364,9 @@ export default function App() {
                 <div className="text-[11px] font-mono uppercase tracking-wider text-ink-3">
                   Billable load
                 </div>
-                <div className="font-serif text-[26px] font-medium tracking-tight text-ink leading-tight mt-1.5">
+                <div className="text-[24px] font-bold tracking-tight text-ink leading-tight mt-1.5">
                   <AnimatedNumber value={kpis.totalWeight} formatter={(v) => `${Math.round(v)}`} />
-                  <span className="text-sm font-sans text-ink-3 ml-0.5">kg</span>
+                  <span className="text-sm font-medium text-ink-3 ml-0.5">kg</span>
                 </div>
                 <div className="text-[11px] text-ink-3 mt-1 font-mono">
                   {kpis.totalRerouted} rerouted · {kpis.overrideCount} locked

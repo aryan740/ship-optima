@@ -44,7 +44,7 @@ export default function ControlRail({
         <div className="flex items-center justify-between pb-3 border-b border-line">
           <div className="flex items-center gap-2">
             <Sliders className="w-4 h-4 text-port" />
-            <h2 className="font-serif text-[17px] font-medium tracking-tight text-ink">
+            <h2 className="text-[15px] font-semibold tracking-tight text-ink">
               Dispatch Controls
             </h2>
           </div>

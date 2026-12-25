@@ -172,7 +172,7 @@ export default function NewShipmentModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-line bg-subtle/50 flex items-center justify-between">
           <div>
-            <h3 className="font-serif text-xl font-medium text-ink">Schedule Waybill</h3>
+            <h3 className="text-[18px] font-semibold tracking-tight text-ink">Schedule Waybill</h3>
             <p className="text-xs text-ink-3 mt-0.5">
               Origin: Delhi NCR Hub · live OpenStreetMap distance lookup
             </p>
@@ -368,7 +368,7 @@ export default function NewShipmentModal({
                   onClick={() => setTargetHours(h)}
                   className={`py-2 rounded-xl border font-mono text-xs font-semibold transition-all ${
                     targetHours === h
-                      ? 'bg-port text-paper border-port'
+                      ? 'bg-port text-white border-port'
                       : 'bg-paper text-ink-2 border-line hover:border-line-strong hover:text-ink'
                   }`}
                 >
@@ -423,7 +423,7 @@ export default function NewShipmentModal({
             type="button"
             disabled={!geocoded || isGeocoding}
             onClick={handleSubmit}
-            className="px-4 py-2 rounded-lg bg-port text-paper disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition-all hover:opacity-90"
+            className="px-4 py-2 rounded-lg bg-port text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition-all hover:opacity-90"
           >
             Add to manifest
           </button>

@@ -43,7 +43,7 @@ export default function ShipmentDrawer({ item, onClose, onOverrideCarrier, onDel
                 </span>
               )}
             </div>
-            <h3 className="font-serif text-[22px] font-medium tracking-tight text-ink mt-1.5 leading-tight">
+            <h3 className="text-[20px] font-semibold tracking-tight text-ink mt-1.5 leading-tight">
               {destShort} Dispatch Breakdown
             </h3>
             <p className="text-xs text-ink-3 mt-0.5">{item.city}</p>

@@ -98,8 +98,8 @@ export default function IndiaCorridorMap({ shipments, onSelectShipment, selected
           <h3 className="text-[15px] font-semibold tracking-tight text-ink leading-tight">
             India Corridor Map
           </h3>
-          <p className="text-[11.5px] text-ink-3 mt-0.5">
-            {hoveredState ? hoveredState : `${lanes.length} destinations · click a city to inspect`}
+          <p className="text-[11.5px] text-ink-3 mt-0.5 whitespace-nowrap">
+            {hoveredState ? hoveredState : `${lanes.length} active lanes · click pin`}
           </p>
         </div>
 

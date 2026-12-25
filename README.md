@@ -7,6 +7,8 @@ A modular logistics decision-support workbench calibrated for Indian freight cor
 
 **Live site:** https://aryan740.github.io/ship-optima/
 
+![ShipOptima interactive demo — 36-state India corridor map, Monsoon Surge scenario preset, penalty breakeven chart, and dark mode](assets/shipoptima-demo.gif)
+
 ---
 
 ## Core Optimization Model

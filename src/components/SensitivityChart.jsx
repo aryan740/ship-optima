@@ -134,6 +134,8 @@ export default function SensitivityChart({
         {crossovers.map((xo) => {
           const cx = xOf(xo.penalty);
           const cy = yOf(xo.totalExpense);
+          const tx = Math.min(W - 44, Math.max(PAD_L + 22, cx));
+          const ty = Math.max(18, cy + 16);
           return (
             <g key={xo.penalty}>
               <circle
@@ -144,9 +146,19 @@ export default function SensitivityChart({
                 stroke="var(--ink)"
                 strokeWidth="1.6"
               />
+              <rect
+                x={tx - 19}
+                y={ty - 8}
+                width="38"
+                height="13"
+                rx="4"
+                fill="var(--surface)"
+                stroke="var(--line-strong)"
+                strokeWidth="0.7"
+              />
               <text
-                x={Math.min(W - 44, Math.max(PAD_L + 22, cx))}
-                y={Math.max(10, cy - 8)}
+                x={tx}
+                y={ty + 1.5}
                 textAnchor="middle"
                 fontSize="8.5"
                 fontWeight="600"
